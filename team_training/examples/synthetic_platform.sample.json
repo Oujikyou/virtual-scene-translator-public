@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "sample_id": "f8c6e341224f4bf8a87bd6bcdaf6d6a1",
+  "image_ref": "images/synthetic_platform.png",
+  "plan": {
+    "version": 1,
+    "source": "teacher",
+    "instruction": "保留连续平台、两侧体块和中间低台；这是已知尺寸的合成接口范例。",
+    "reference_height_cm": 200,
+    "image_size": [512, 384],
+    "scene": {
+      "version": 1,
+      "objects": [
+        {"id": "ground", "shape": "cube", "center_cm": [400, 0, -20], "size_cm": [800, 600, 40], "rotation_deg": [0, 0, 0]},
+        {"id": "left_block", "shape": "cube", "center_cm": [450, -210, 120], "size_cm": [240, 120, 240], "rotation_deg": [0, 0, 0]},
+        {"id": "right_block", "shape": "cube", "center_cm": [450, 210, 100], "size_cm": [240, 120, 200], "rotation_deg": [0, 0, 0]},
+        {"id": "low_platform", "shape": "cube", "center_cm": [200, 0, 30], "size_cm": [100, 300, 60], "rotation_deg": [0, 0, 0]}
+      ]
+    },
+    "assumptions": [
+      "合成等距示意图；几何尺寸已知，不是从真实图片测量。",
+      "仅用于验证字段、图片配对和训练数据导出，不代表真实场景质量。"
+    ]
+  },
+  "review": "pending",
+  "split": "validation"
+}

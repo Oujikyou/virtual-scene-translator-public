@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const context=vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/timing.js'),'utf8'),context);
+const timing=context.ContourTiming;
+let result=timing.estimate({estimated_total_seconds:900,remaining_seconds:600,estimated_progress:35,receivedAt:1000},720,1000);
+assert.equal(result.percent,35,'the UI must keep the revised server estimate rather than force elapsed-time progress');
+assert.equal(result.remaining,600);
+assert.equal(result.overdue,false);
+result=timing.estimate({estimated_total_seconds:900,remaining_seconds:600,estimated_progress:35,receivedAt:1000},723,4000);
+assert.equal(result.remaining,597);
+assert.equal(result.percent,35,'local countdown must not fabricate model completion');
+assert.equal(timing.duration(1800),'30:00');
+console.log('dynamic_timing_ui_checks_passed');

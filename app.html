@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>虚拟场景翻译器</title>
+  <script>if(location.protocol==='file:')location.replace('http://127.0.0.1:8766/');</script>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M7 30V10h12l14 20H7Z" stroke="currentColor" stroke-width="2"/><path d="m7 30 12-12 14 12M19 10v8" stroke="currentColor" stroke-width="2"/></svg></div>
+    <div><div class="brand-title"><h1>虚拟场景翻译器</h1><span class="badge">v1.1 构图试验版</span></div><p>从一张截图，勾勒你的世界。</p></div>
+  </div>
+  <div class="header-actions"><span id="processing-note" class="local-note">本机处理 <span aria-hidden="true">·</span> UE5</span><button id="quit" class="quiet" type="button">关闭工具</button></div>
+</header>
+<nav class="workflow" aria-label="工作流程"><a href="#analysis-panel"><span>01</span>提供参考</a><i aria-hidden="true">→</i><a href="#preview-panel"><span>02</span>检查轮廓</a><i aria-hidden="true">→</i><a href="#generation-panel"><span>03</span>生成白模</a></nav>
+<main class="workspace">
+<div class="control-stack">
+<section class="card analysis-card" id="analysis-panel" aria-labelledby="analysis-heading">
+  <div class="section-heading"><span class="step-number">01</span><div><h2 id="analysis-heading">分析图片</h2><p>保留大结构与空间关系</p></div></div>
+  <label for="image-picker">参考截图</label><input id="image" type="file" accept="image/png,image/jpeg" hidden><button id="image-picker" class="image-picker" type="button">点击选择图片 · 或 Ctrl+V 粘贴</button><p class="small">PNG / JPEG · 最大 12 MB</p><small id="image-name" class="small" role="status">尚未选择图片</small>
+  <label for="instruction">你希望保留什么？</label><textarea id="instruction">根据参考截图提取主要剪影、关键角度和前中后景关系，忽略细小纹理，将树枝碎石并入大轮廓。以人物身高为尺度参考，用 Cube 和 Cylinder 生成简洁、可编辑的 UE 白模，优先保持大结构的比例与空间间隔。人物按 1.7 米估算，默认在当前相机位置生成。</textarea><p class="small">支持中文或 English。可写：人物身高 2 米；在世界原点生成；生成坐标 (100, 200, 0) cm。</p>
+  <label for="coarseness">算法模式</label><select id="coarseness" aria-describedby="analysis-mode-description"><option value="fine" selected>精细</option><option value="medium">平衡</option><option value="coarse">快速</option></select><p id="analysis-mode-description" class="small">精细：保留完整体块方案；平衡：生成紧凑体块；快速：生成少量主块。蒸馏模型的平衡与快速仍为试验模式，尚需训练验收。</p>
+  <label for="analysis-provider">图片分析方式</label><select id="analysis-provider"><option value="composition" selected>本地离线 · 构图模型</option><option value="local">本地离线 · 原模型</option><option value="distilled">本地蒸馏 · 旧版体块模型</option><option value="codex">Codex · 公司 API</option></select><p id="distillation-status" class="small" role="status">正在检查本地模型…</p>
+  <label id="cpu-option" for="cpu" class="check-option"><input id="cpu" type="checkbox"><span>仅使用 CPU<span class="small">显卡不可用时备用</span></span></label>
+  <div id="local-service" class="service-row"><span class="field-caption">本地分析</span><p id="ai-status" class="service-status" role="status">正在启动…</p><button id="prepare" type="button" style="display:none">重试启动</button></div>
+  <div id="codex-service" hidden><p class="small">Responses 协议。参考图和要求发送到配置的公司网关，使用公司额度。</p><label for="company-base-url">公司 API 地址</label><input id="company-base-url" type="url" value=""><label for="company-model">模型</label><input id="company-model" value="gpt-6.1-sol"><label for="company-api-key">公司 Key</label><input id="company-api-key" type="password" autocomplete="off" placeholder="填入公司 Key（已有配置可留空）"><label for="company-remember" class="check-option"><input id="company-remember" type="checkbox"><span>安全记住本机配置</span></label><div class="service-row"><span class="field-caption">公司 API</span><p id="codex-status" class="service-status" role="status">正在检查公司 API 配置…</p><button id="company-save" type="button">应用 API 配置</button><button id="codex-refresh" type="button">刷新状态</button></div></div>
+  <button id="analyze" class="primary" type="button" disabled>分析图片</button><p class="button-hint">分析后停在预览，检查满意再生成。</p>
+  <div id="analysis-progress" class="analysis-progress" hidden><div class="analysis-progress-heading"><span id="analysis-stage">等待分析</span><span id="analysis-countdown">预估剩余 03:00</span></div><progress id="analysis-bar" max="100" value="0" aria-label="预估图片分析进度"></progress><p id="analysis-percent" class="small">预估进度 0%</p><p id="analysis-estimate-note" class="small">耗时仅为估算，不设总时间上限。</p></div>
+</section>
+<section class="card generation-card" id="generation-panel" aria-labelledby="generation-heading">
+  <div class="section-heading"><span class="step-number">03</span><div><h2 id="generation-heading">在引擎中生成</h2><p>将当前轮廓变成可编辑白模</p></div></div>
+  <div class="connection"><span id="connection" class="service-status" role="status">正在检查 UE 连接…</span><button id="refresh" class="compact" type="button">刷新连接</button></div>
+  <label for="folder">UE 文件夹路径</label><input id="folder" value="ScreenshotBlockout"><p class="small">例如 SceneTranslator/Demo</p>
+  <p class="small">默认在当前 UE 编辑器相机位置生成，跟随水平朝向；可在提示词中指定世界坐标。</p>
+  <button id="generate" class="primary" type="button" disabled>在引擎中生成</button><p id="generate-hint" class="button-hint">先分析图片，检查线稿后再生成。</p>
+  <div class="secondary-actions"><button id="check" type="button">查询已提交任务</button><button id="download" type="button">下载三维 JSON</button></div>
+  <details class="translation-controls"><summary>场景方案与蒸馏数据</summary><div class="details-body"><p class="small">可导入教师提供的完整方案，复用同一生成管线。样本只在显式审核后导出；不打包原图。</p><input id="plan-file" type="file" accept=".json,application/json" hidden><div class="secondary-actions"><button id="import-plan" type="button">导入场景方案</button><button id="export-plan" type="button">导出场景方案</button></div><label class="check-option"><input id="sample-reviewed" type="checkbox"><span>我已审核方案质量，确认文本与数据已脱敏</span></label><button id="export-sample" type="button">导出已审核样本</button></div></details>
+  <details id="setup"><summary>连接 / 重连 UE</summary><div class="details-body"><p class="small">启用 Python Editor Script Plugin，打开目标关卡。在 Output Log 的 Python 模式执行：</p><pre id="connect-code"></pre><button id="copy" type="button">复制连接命令</button><p class="small">重启 UE 后需要重新执行一次连接命令，再点击“刷新连接”。已分析的图片无需重新分析；Play / Simulate 期间请先退出运行模式。</p></div></details>
+</section>
+</div>
+<div class="output-stack">
+<section class="card preview-card" id="preview-panel" aria-labelledby="preview-heading">
+  <div class="pane-heading"><div class="section-heading"><span class="step-number">02</span><div><h2 id="preview-heading">图片与轮廓</h2><p>先看剪影，再看空间</p></div></div><div class="view-tabs" role="group" aria-label="图片显示方式"><button id="view-original" type="button" aria-pressed="false">原图</button><button id="view-overlay" type="button" aria-pressed="true">叠加</button><button id="view-lines" type="button" aria-pressed="false">线稿</button><button id="view-projection" type="button" aria-pressed="false" hidden>体块投影</button></div></div>
+  <div class="image-stage"><div id="image-empty"><svg class="empty-illustration" viewBox="0 0 140 100" fill="none" aria-hidden="true"><rect x="15" y="14" width="110" height="74" rx="7" stroke="currentColor" stroke-width="1.5"/><path d="m16 76 34-36 23 25 18-16 33 32M50 40v36" stroke="currentColor" stroke-width="1.5"/><circle cx="98" cy="34" r="7" stroke="currentColor" stroke-width="1.5"/></svg><h3>世界，从一张参考开始</h3><p>选择截图，分析后的主轮廓会显示在这里。</p><span class="empty-caption">大剪影 · 主要角度 · 前后关系</span></div><svg id="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 562.5" role="img" aria-label="参考图片与模型提取的轮廓"><title>参考图片与模型提取的轮廓</title><image id="reference-image" x="0" y="0" width="1000" height="562.5" preserveAspectRatio="none"></image><g id="contours"></g></svg></div>
+  <div class="preview-meta"><div class="legend"><span><i class="swatch foreground"></i>前景</span><span><i class="swatch midground"></i>中景</span><span><i class="swatch background"></i>远景</span><span><i class="swatch person"></i>人物</span><span class="draft-legend"><i class="swatch draft"></i>边界草稿</span></div><button id="download-analysis" class="compact" type="button">下载二维 JSON</button></div>
+  <p id="analysis-summary" class="small analysis-summary">轮廓尚未分析。分析后请对照原图检查主边和前后层级。</p>
+  <details id="analysis-evidence" class="analysis-evidence" hidden><summary id="evidence-heading">对象清单与分析证据</summary><div id="evidence-inventory" hidden><h3>对象清单</h3><p id="inventory-summary" class="small"></p><ul id="inventory-list" class="inventory-list"></ul></div><div id="evidence-images" class="evidence-grid" hidden><figure id="sketch-evidence" hidden><figcaption>结构素描（边界参考）</figcaption><img id="sketch-evidence-image" alt="图片分析的结构素描证据" decoding="async"></figure><figure id="depth-evidence" hidden><figcaption>相对深度（非真实距离）</figcaption><img id="depth-evidence-image" alt="图片分析的相对深度证据，非真实距离" decoding="async"></figure></div><p id="evidence-note" class="small"></p></details>
+  <div class="task-status"><span class="field-caption">当前状态</span><div id="status" class="status" role="status">选择图片并输入分析要求。</div></div>
+</section>
+<section class="card log-card" aria-labelledby="log-heading"><div class="log-heading"><div><h2 id="log-heading">运行日志</h2><p>实时显示当前工作与结果</p></div><span id="elapsed" class="small" role="status">等待操作</span></div><div id="log" class="log-output" role="log" aria-live="polite" aria-relevant="additions" tabindex="0"><div id="log-empty">尚无任务。分析与生成的进度将在这里显示。</div></div></section>
+</div>
+</main>
+<footer><span id="privacy-note">图片与指令仅在本机处理。</span><span>白模支持 UE 撤销，不自动保存关卡。</span></footer>
+<script>let token='__SESSION_TOKEN__';</script>
+<script src="web/api.js"></script>
+<script src="web/preview.js"></script>
+<script src="web/composition.js"></script>
+<script src="web/timing.js"></script>
+<script src="web/ue.js"></script>
+<script src="web/translation.js"></script>
+<script src="web/ui.js"></script>
+</body>
+</html>

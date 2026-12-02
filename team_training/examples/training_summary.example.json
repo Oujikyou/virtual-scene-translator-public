@@ -1,0 +1,20 @@
+{
+  "example_only": true,
+  "batch_id": "anonymous-batch-001",
+  "output_contract": "composition_skeleton_v1",
+  "target_version": 1,
+  "base_model": "Qwen/Qwen3-VL-4B-Instruct",
+  "base_revision": null,
+  "base_weight_sha256": null,
+  "system_prompt_sha256": null,
+  "vision_frozen": true,
+  "projector_frozen": true,
+  "lora": {"rank": 8, "alpha": 16, "targets": ["q_proj", "v_proj"], "dropout": 0.05},
+  "training": {"epochs": null, "learning_rate": null, "gradient_accumulation": 2, "selected_checkpoint_step": null},
+  "image_budget": {"image_max_edge": 768, "min_pixels": 65536, "max_pixels": 262144},
+  "counts": {"train_images": null, "validation_images": null, "test_images": null, "split_unit": "scene_group"},
+  "adapter_sha256": null,
+  "gguf_sha256": null,
+  "independent_evaluation": {"runtime_passed": null, "visual_acceptance": "pending"},
+  "weights_delivery": "private delivery; no images, weights or complete logs in source Git"
+}

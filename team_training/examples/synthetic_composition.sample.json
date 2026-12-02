@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "sample_id": "f8c6e341224f4bf8a87bd6bcdaf6d6a2",
+  "image_ref": "images/synthetic_platform.png",
+  "instruction": "识别合成图的平台支撑、两侧主要体量和中央低台，只保留大的构图关系。",
+  "composition_skeleton": {
+    "version": 1,
+    "summary": "宽平台承托两侧竖向体块，中央低台留出通行空间；合成等距图用于接口验证。",
+    "focus": [375, 519],
+    "groups": [
+      {"id": "ground", "category": "terrain", "depth": "midground", "role": "support", "outline": [[62, 596], [438, 346], [938, 680], [938, 727], [562, 977], [62, 643]], "spine": [], "depth_scale": [1, 4], "thickness_scale": 0.2},
+      {"id": "left_mass", "category": "building", "depth": "midground", "role": "frame", "outline": [[550, 265], [625, 215], [775, 315], [775, 596], [700, 646], [550, 546]], "spine": [], "depth_scale": [1.5, 2.8], "thickness_scale": 1.2},
+      {"id": "right_mass", "category": "building", "depth": "midground", "role": "frame", "outline": [[288, 487], [362, 437], [512, 537], [512, 771], [438, 821], [288, 721]], "spine": [], "depth_scale": [1.5, 2.8], "thickness_scale": 1.0},
+      {"id": "low_mass", "category": "terrain", "depth": "foreground", "role": "visual_center", "outline": [[438, 401], [500, 443], [500, 513], [313, 638], [250, 597], [250, 526]], "spine": [], "depth_scale": [0.8, 1.8], "thickness_scale": 0.3}
+    ],
+    "links": [
+      {"from": "left_mass", "to": "low_mass", "type": "frames"},
+      {"from": "right_mass", "to": "low_mass", "type": "frames"}
+    ]
+  },
+  "composition_metadata": {
+    "version": 1,
+    "image_size": [512, 384],
+    "camera": {"horizontal_fov_deg": 90, "pitch_deg": 18},
+    "reference": {"height_cm": 200, "bbox": null, "pose": "none"}
+  },
+  "scene_group": "synthetic_platform",
+  "review": "pending",
+  "split": "validation"
+}
