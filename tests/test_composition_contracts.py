@@ -1,8 +1,6 @@
 """Strict supervised schema tests; invented labels, never training screenshots."""
 
 import copy
-import json
-from pathlib import Path
 import unittest
 
 from composition_contracts import adopt_legacy_plan, make_composition_metadata, validate_composition_metadata, validate_composition_skeleton
@@ -10,7 +8,44 @@ from translation_contracts import make_plan
 
 
 def skeleton():
-    return json.loads((Path(__file__).resolve().parents[1] / "examples" / "composition_skeleton_v1.json").read_text(encoding="utf-8"))
+    return {
+        "version": 1,
+        "summary": "Synthetic example of a path between two slopes towards a building and open sky.",
+        "focus": [500, 430],
+        "groups": [
+            {
+                "id": "route", "category": "path", "depth": "foreground", "role": "passage",
+                "outline": [[455, 480], [545, 480], [760, 1000], [240, 1000]],
+                "spine": [[500, 1000], [500, 740], [500, 480]],
+                "depth_scale": [0.7, 2.4], "thickness_scale": 0.12,
+            },
+            {
+                "id": "left_frame", "category": "mountain", "depth": "midground", "role": "frame",
+                "outline": [[0, 200], [290, 120], [360, 430], [220, 950], [0, 1000]],
+                "spine": [], "depth_scale": [1.4, 2.4], "thickness_scale": 1.5,
+            },
+            {
+                "id": "right_frame", "category": "mountain", "depth": "midground", "role": "frame",
+                "outline": [[710, 150], [1000, 230], [1000, 1000], [780, 950], [640, 430]],
+                "spine": [], "depth_scale": [1.4, 2.4], "thickness_scale": 1.5,
+            },
+            {
+                "id": "landmark", "category": "building", "depth": "background", "role": "visual_center",
+                "outline": [[455, 360], [545, 360], [550, 470], [450, 470]],
+                "spine": [], "depth_scale": [2.4, 2.4], "thickness_scale": 0.8,
+            },
+            {
+                "id": "sky_gap", "category": "opening", "depth": "background", "role": "negative_space",
+                "outline": [[390, 80], [610, 80], [610, 330], [390, 330]],
+                "spine": [], "depth_scale": [2.8, 2.8], "thickness_scale": 0.1,
+            },
+        ],
+        "links": [
+            {"from": "route", "to": "landmark", "type": "leads_to"},
+            {"from": "left_frame", "to": "landmark", "type": "frames"},
+            {"from": "right_frame", "to": "landmark", "type": "frames"},
+        ],
+    }
 
 
 class CompositionContractTests(unittest.TestCase):
